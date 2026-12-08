@@ -1,10 +1,10 @@
 {
   "autoload": {
     "psr-4": {
-      "App\\": "app/"
+      "App\\\\": "app/"
     }
   },
   "scripts": {
-    "test": "php tests/container_test.php"
+    "test": "php tests/container_test.php && php tests/router_test.php"
   }
 }
