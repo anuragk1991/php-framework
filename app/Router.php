@@ -17,10 +17,15 @@ class Router
         $methods = array_values(array_unique(array_map('strtoupper', $methods)));
         $uri = '/' . trim($uri, '/');
 
-        $quoted = preg_quote($uri, '#');
-        $pattern = preg_replace_callback('/\\\\\{([A-Za-z_][A-Za-z0-9_]*)\\\\\}/', function ($match) {
-            return '(?P<' . $match[1] . '>[^/]+)';
-        }, $quoted);
+        $segments = preg_split('/(\{[A-Za-z_][A-Za-z0-9_]*\})/', $uri, -1, PREG_SPLIT_DELIM_CAPTURE);
+        $pattern = '';
+        foreach ($segments as $segment) {
+            if (preg_match('/^\{([A-Za-z_][A-Za-z0-9_]*)\}$/', $segment, $match)) {
+                $pattern .= '(?P<' . $match[1] . '>[^/]+)';
+            } else {
+                $pattern .= preg_quote($segment, '#');
+            }
+        }
 
         $this->routes[] = [
             'pattern' => '#^' . $pattern . '$#D',
