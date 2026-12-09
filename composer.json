@@ -5,6 +5,6 @@
     }
   },
   "scripts": {
-    "test": "php tests/container_test.php"
+    "test": "php tests/container_test.php && php tests/router_test.php"
   }
 }
