@@ -15,6 +15,7 @@ function routeExpect($condition, $message)
 
 $router = new Router();
 $router->addRoute('/users/{userId}', function () {}, 'get');
+$router->addRoute('/users/{userId}', function () {}, 'patch');
 $_SERVER['REQUEST_METHOD'] = 'GET';
 $router->setPath('/users/42?include=profile');
 routeExpect(is_callable($router->getResponse()), 'Parameterized GET route should resolve.');
@@ -25,7 +26,11 @@ try {
     $router->getResponse();
     throw new RuntimeException('A matching path with the wrong method should fail.');
 } catch (MethodNotAllowedException $e) {
-    // Expected.
+    routeExpect($e->getCode() === 405, 'MethodNotAllowedException should expose HTTP status 405.');
+    routeExpect(
+        $e->getAllowedMethods() === ['GET', 'PATCH'],
+        'Allowed methods should be combined across routes matching the same path.'
+    );
 }
 
 $router->setPath('/missing');
