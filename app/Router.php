@@ -53,6 +53,7 @@ class Router
     {
         $method = strtoupper(isset($_SERVER['REQUEST_METHOD']) ? $_SERVER['REQUEST_METHOD'] : 'GET');
         $pathMatched = false;
+        $allowedMethods = [];
 
         foreach ($this->routes as $route) {
             if (!preg_match($route['pattern'], $this->path, $matches)) {
@@ -61,6 +62,7 @@ class Router
 
             $pathMatched = true;
             if (!in_array($method, $route['methods'], true)) {
+                $allowedMethods = array_merge($allowedMethods, $route['methods']);
                 continue;
             }
 
@@ -72,7 +74,7 @@ class Router
         }
 
         if ($pathMatched) {
-            throw new MethodNotAllowedException;
+            throw new MethodNotAllowedException($allowedMethods);
         }
 
         throw new RouteNotFoundException;
